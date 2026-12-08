@@ -272,8 +272,10 @@ func (d *DefaultDetectLineResponse) DetectCurrentLine(str1, str2 string, recurse
 }
 
 func checkLine(str1, str2 string, distances map[int]int, line string, i int) map[int]int {
-	regex := regexp.MustCompile(`^\s+`)
-	line = regex.ReplaceAllString(line, "")
+	// Trim leading whitespace without compiling a regex on every call: checkLine
+	// runs for every line of the file for every finding. " \t\n\f\r" is exactly
+	// the set RE2's \s matches, so the result is unchanged.
+	line = strings.TrimLeft(line, " \t\n\f\r")
 	if str1 != "" && str2 != "" && strings.Contains(line, str1) {
 		restLine := line[strings.Index(line, str1)+len(str1):]
 		if strings.Contains(restLine, str2) {
